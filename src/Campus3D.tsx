@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import './Campus3D.css';
 
 type Person = { id: string; name: string; color: string; location: string; activity: string };
 type Props = { people: Person[]; selected: string | null; onSelect: (id: string) => void };
 
 const LOBBY_MODEL = 'https://cdn.3dassets.dev/assets/26326/v1/model.glb';
+const WALKER_MODEL = 'https://tevy.dev/models/casual-walker/v1/lod0.glb';
 const clamp = THREE.MathUtils.clamp;
 
 function makeAvatar(color: string, isPlayer = false) {
@@ -73,15 +75,19 @@ export default function Campus3D({ people, selected, onSelect }: Props) {
     renderer.setSize(root.clientWidth, root.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.08;
+    renderer.physicallyCorrectLights = true;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     root.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight('#e9f3ff', '#66705d', 1.7));
+    scene.add(new THREE.HemisphereLight('#e9f3ff', '#66705d', 1.35));
+    scene.add(new THREE.AmbientLight('#d9e5e8', 0.28));
     const sun = new THREE.DirectionalLight('#fff0d7', 2.5);
     sun.position.set(-22, 36, 18); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(1536, 1536);
+    sun.shadow.bias = -0.00018;
+    sun.shadow.normalBias = 0.025;
     sun.shadow.camera.left = -28; sun.shadow.camera.right = 28; sun.shadow.camera.top = 28; sun.shadow.camera.bottom = -28;
     scene.add(sun);
 
@@ -162,6 +168,41 @@ export default function Campus3D({ people, selected, onSelect }: Props) {
 
     const player = makeAvatar('#1d6570', true);
     player.position.set(0, 0, 9.4); scene.add(player);
+    const characterMixers: THREE.AnimationMixer[] = [];
+    const walkerLoader = new GLTFLoader();
+    walkerLoader.load(WALKER_MODEL, gltf => {
+      const installCharacter = (fallback: THREE.Group, isPlayer: boolean) => {
+        const model = cloneSkeleton(gltf.scene);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const size = bounds.getSize(new THREE.Vector3());
+        const scale = 1.72 / Math.max(size.y, 0.01);
+        model.scale.setScalar(scale);
+        const scaledBounds = new THREE.Box3().setFromObject(model);
+        model.position.y -= scaledBounds.min.y;
+        model.traverse(obj => {
+          if (obj instanceof THREE.Mesh) { obj.castShadow = true; obj.receiveShadow = true; }
+        });
+        fallback.visible = false;
+        fallback.add(model);
+        const mixer = new THREE.AnimationMixer(model);
+        characterMixers.push(mixer);
+        const idleClip = gltf.animations.find(a => /idle|stand/i.test(a.name)) || gltf.animations[0];
+        const walkClip = gltf.animations.find(a => /walk|run/i.test(a.name)) || idleClip;
+        const idleAction = idleClip ? mixer.clipAction(idleClip) : null;
+        const walkAction = walkClip ? mixer.clipAction(walkClip) : null;
+        idleAction?.play();
+        fallback.userData.characterActions = { idleAction, walkAction, active: 'idle' };
+        fallback.userData.isAnimatedCharacter = true;
+        if (!isPlayer) {
+          const tag = fallback.children.find(child => child instanceof THREE.Sprite);
+          if (tag) tag.position.y = 2.05;
+        }
+      };
+      installCharacter(player, true);
+      employees.forEach(npc => installCharacter(npc, false));
+    }, undefined, () => {
+      // The detailed procedural character remains as a reliable offline fallback.
+    });
     let yaw = 0; let pitch = .22; let cameraDistance = 5.8;
     const keys = new Set<string>();
     const keyDown = (e: KeyboardEvent) => {
@@ -223,6 +264,16 @@ export default function Campus3D({ people, selected, onSelect }: Props) {
         yaw = Math.atan2(-dx, -dz);
         walking = true;
       }
+      const playerActions = player.userData.characterActions;
+      if (playerActions) {
+        const next = walking ? 'walk' : 'idle';
+        if (playerActions.active !== next) {
+          const from = playerActions.active === 'walk' ? playerActions.walkAction : playerActions.idleAction;
+          const to = next === 'walk' ? playerActions.walkAction : playerActions.idleAction;
+          if (to) { to.reset().fadeIn(.18).play(); from?.fadeOut(.18); }
+          playerActions.active = next;
+        }
+      }
       const rig = player.userData.rig;
       if (rig) {
         const swing = walking ? Math.sin(performance.now() * .012) * .55 : 0;
@@ -231,6 +282,7 @@ export default function Campus3D({ people, selected, onSelect }: Props) {
         rig.body.position.y = 1.02 + (walking ? Math.abs(Math.sin(performance.now() * .024)) * .045 : 0);
       }
       player.rotation.y = yaw;
+      characterMixers.forEach(mixer => mixer.update(dt));
       employees.forEach((npc, id) => {
         const rigNpc = npc.userData.rig;
         if (rigNpc) {
