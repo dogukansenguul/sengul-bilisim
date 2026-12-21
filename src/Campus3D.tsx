@@ -33,6 +33,8 @@ function makeAvatar(color: string, isPlayer = false) {
   const rightLeg = new THREE.Group(); rightLeg.position.set(.13, .68, 0);
   const legR = new THREE.Mesh(new THREE.CapsuleGeometry(.09, .39, 4, 8), trousers); legR.position.y = -.24; legR.castShadow = true; rightLeg.add(legR);
   const shoeR = new THREE.Mesh(new THREE.BoxGeometry(.16, .09, .28), dark); shoeR.position.set(0, -.49, -.045); rightLeg.add(shoeR); group.add(rightLeg);
+  const selectionRing = new THREE.Mesh(new THREE.TorusGeometry(.48, .045, 8, 32), new THREE.MeshBasicMaterial({ color: '#f0c45a' }));
+  selectionRing.name = 'selection-ring'; selectionRing.rotation.x = Math.PI / 2; selectionRing.position.y = .08; selectionRing.visible = false; group.add(selectionRing);
   group.userData.rig = { body, leftArm, rightArm, leftLeg, rightLeg };
   return group;
 }
@@ -164,7 +166,7 @@ export default function Campus3D({ people, selected, onSelect }: Props) {
     const keys = new Set<string>();
     const keyDown = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); e.preventDefault(); }
+      if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { keys.add(k); e.preventDefault(); }
     };
     const keyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
     window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp);
