@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 
-type Activity='Çalışıyor'|'Kahve molasında'|'Sohbet ediyor'|'Telefonla konuşuyor'|'Dinleniyor'|'Uyuyor';
-type Employee={id:string;name:string;role:string;team:string;color:string;accent:string;desk:string;activity:Activity;task:string;energy:number;};
+type Activity='Çalışıyor'|'Kahve molasında'|'Sohbet ediyor'|'Telefonla konuşuyor'|'Dinleniyor'|'Uyuyor'|'Futbol oynuyor'|'Basketbol oynuyor'|'Tenis oynuyor'|'Yüzüyor'|'Oyun oynuyor';
+type Employee={id:string;name:string;role:string;team:string;color:string;accent:string;desk:string;activity:Activity;task:string;energy:number;location:string;};
 const initial:Employee[]=[
- {id:'ada',name:'Ada',role:'Teknoloji Analisti',team:'Araştırma & Geliştirme',color:'#8d4de0',accent:'#c7a6ff',desk:'Analiz masası',activity:'Sohbet ediyor',task:'Henüz görev atanmadı',energy:86},
- {id:'atlas',name:'Atlas',role:'Siber Güvenlik Uzmanı',team:'Siber Güvenlik',color:'#1688e8',accent:'#86caff',desk:'Güvenlik masası',activity:'Kahve molasında',task:'Henüz görev atanmadı',energy:94},
- {id:'mira',name:'Mira',role:'Sistem Uzmanı',team:'Sistem & Altyapı',color:'#f28b19',accent:'#ffd09a',desk:'Sistem masası',activity:'Telefonla konuşuyor',task:'Henüz görev atanmadı',energy:78}
+ {id:'ada',name:'Ada',role:'Teknoloji Analisti',team:'Araştırma & Geliştirme',color:'#8d4de0',accent:'#c7a6ff',desk:'Analiz masası',activity:'Sohbet ediyor',location:'Kafe',task:'Henüz görev atanmadı',energy:86},
+ {id:'atlas',name:'Atlas',role:'Siber Güvenlik Uzmanı',team:'Siber Güvenlik',color:'#1688e8',accent:'#86caff',desk:'Güvenlik masası',activity:'Kahve molasında',location:'Kafe',task:'Henüz görev atanmadı',energy:94},
+ {id:'mira',name:'Mira',role:'Sistem Uzmanı',team:'Sistem & Altyapı',color:'#f28b19',accent:'#ffd09a',desk:'Sistem masası',activity:'Telefonla konuşuyor',location:'Oyun salonu',task:'Henüz görev atanmadı',energy:78}
 ];
-const idle:Activity[]=['Çalışıyor','Kahve molasında','Sohbet ediyor','Telefonla konuşuyor','Dinleniyor','Uyuyor'];
+const idleOptions:{activity:Activity;location:string}[]=[{activity:'Çalışıyor',location:'Ana ofis'},{activity:'Kahve molasında',location:'Kafe'},{activity:'Sohbet ediyor',location:'Bahçe'},{activity:'Telefonla konuşuyor',location:'Ana ofis'},{activity:'Dinleniyor',location:'Dinlenme alanı'},{activity:'Uyuyor',location:'Dinlenme alanı'},{activity:'Futbol oynuyor',location:'Futbol sahası'},{activity:'Basketbol oynuyor',location:'Basketbol sahası'},{activity:'Tenis oynuyor',location:'Tenis kortu'},{activity:'Yüzüyor',location:'Yüzme havuzu'},{activity:'Oyun oynuyor',location:'PlayStation salonu'}];
 function Character({person,selected,onClick}:{person:Employee;selected:boolean;onClick:()=>void}){
  return <g className={`person ${person.activity==='Uyuyor'?'sleeping':''} ${person.activity==='Sohbet ediyor'?'chatting':''}`} onClick={onClick} role="button" aria-label={person.name+' profilini aç'} tabIndex={0}>
   <ellipse cx="0" cy="61" rx="34" ry="9" fill="#294b45" opacity=".15"/>
@@ -28,67 +28,25 @@ function Character({person,selected,onClick}:{person:Employee;selected:boolean;o
   <g className="name-tag"><rect x="-39" y="70" width="78" height="20" rx="10" fill="#fff" stroke="#e9e4da"/><text x="0" y="84" textAnchor="middle" fontSize="11" fontWeight="700" fill="#384b46">{person.name}</text></g>
  </g>
 }
-function OfficeScene({people,selected,onSelect}:{people:Employee[];selected:string|null;onSelect:(id:string)=>void}){
- return <svg className="office-svg" viewBox="0 0 900 620" role="img" aria-label="Şengül Bilişim izometrik ofis planı">
-  <defs>
-   <linearGradient id="floor" x2="0" y2="1"><stop stopColor="#fffefa"/><stop offset="1" stopColor="#e9e6dc"/></linearGradient>
-   <linearGradient id="wall" x2="0" y2="1"><stop stopColor="#f8f8f1"/><stop offset="1" stopColor="#d9e5df"/></linearGradient>
-   <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
-  </defs>
-  <ellipse cx="450" cy="555" rx="360" ry="36" fill="#254f49" opacity=".13" filter="url(#shadow)"/>
-  <path d="M90 190 450 25 810 190 450 385Z" fill="#c7d9d2" stroke="#b8cbc3" strokeWidth="3"/>
-  <path d="M90 190 450 385 450 515 90 320Z" fill="url(#wall)" stroke="#cbd8d1" strokeWidth="3"/>
-  <path d="M810 190 450 385 450 515 810 320Z" fill="#e7eee8" stroke="#cbd8d1" strokeWidth="3"/>
-  <path d="M90 190 450 385 810 190 810 320 450 515 90 320Z" fill="url(#floor)" stroke="#d2d8cf" strokeWidth="4"/>
-  <g opacity=".92">
-   <path d="M130 195 270 119 270 213 130 289Z" fill="#b9d7d6" stroke="#fff" strokeWidth="8"/>
-   <path d="M286 111 420 51 420 146 286 205Z" fill="#c6e0dc" stroke="#fff" strokeWidth="8"/>
-   <path d="M480 55 610 115 610 211 480 151Z" fill="#c3dfda" stroke="#fff" strokeWidth="8"/>
-   <path d="M630 124 770 199 770 292 630 217Z" fill="#b9d7d6" stroke="#fff" strokeWidth="8"/>
-  </g>
-  <g className="decor">
-   <path d="M465 95 465 155" stroke="#b9c7bf" strokeWidth="5"/>
-   <path d="M465 95 Q440 62 454 47 Q478 58 465 95 M466 98 Q493 61 508 77 Q499 102 466 98" fill="#6eaa75"/>
-   <path d="M450 154 482 154 478 183 454 183Z" fill="#e6c9a9"/>
-   <path d="M185 322 216 338 216 371 185 354Z" fill="#d7b99a"/><path d="M185 322 216 338 247 321 216 305Z" fill="#e7cfb7"/>
-   <path d="M674 319 704 335 704 369 674 352Z" fill="#d7b99a"/><path d="M674 319 704 335 734 318 704 302Z" fill="#e7cfb7"/>
-  </g>
-  <g className="desks">
-   <g transform="translate(265 260)">
-    <path d="M-95 0 0-52 102 0 5 55Z" fill="#fff" stroke="#d9d5cb" strokeWidth="3"/>
-    <path d="M-82 8 5 56 5 80-82 32Z" fill="#e8e5dc"/><path d="M5 56 102 8 102 31 5 80Z" fill="#d8d8d0"/>
-    <rect x="-8" y="-43" width="17" height="34" rx="2" fill="#687c7a" transform="skewY(-27)"/><path d="M-20-8 4-21 27-8 3 5Z" fill="#899a95"/>
-    <rect x="-63" y="-3" width="28" height="15" rx="2" fill="#9ac6bd" transform="rotate(27)"/>
-   </g>
-   <g transform="translate(635 265)">
-    <path d="M-95 0 0-52 102 0 5 55Z" fill="#fff" stroke="#d9d5cb" strokeWidth="3"/>
-    <path d="M-82 8 5 56 5 80-82 32Z" fill="#e8e5dc"/><path d="M5 56 102 8 102 31 5 80Z" fill="#d8d8d0"/>
-    <rect x="-8" y="-43" width="17" height="34" rx="2" fill="#687c7a" transform="skewY(-27)"/><path d="M-20-8 4-21 27-8 3 5Z" fill="#899a95"/>
-    <rect x="-63" y="-3" width="28" height="15" rx="2" fill="#9ac6bd" transform="rotate(27)"/>
-   </g>
-   <g transform="translate(450 405)">
-    <path d="M-100 0 0-54 105 0 5 58Z" fill="#fff" stroke="#d9d5cb" strokeWidth="3"/>
-    <path d="M-87 8 5 59 5 82-87 32Z" fill="#e8e5dc"/><path d="M5 59 105 8 105 31 5 82Z" fill="#d8d8d0"/>
-    <rect x="-8" y="-45" width="18" height="36" rx="2" fill="#687c7a" transform="skewY(-27)"/><path d="M-20-8 4-21 27-8 3 5Z" fill="#899a95"/>
-    <rect x="49" y="-5" width="25" height="13" rx="2" fill="#9ac6bd" transform="rotate(-27)"/>
-   </g>
-  </g>
-  <g className="chairs" fill="#b9c6bf" stroke="#95a89f" strokeWidth="3">
-   <path d="M218 296q-20-17-5-37l30 17 8 26Z"/><path d="M702 297q20-17 5-37l-30 17-8 26Z"/><path d="M398 448q-20-17-5-37l30 17 8 26Z"/>
-  </g>
-  <g className="lounge">
-   <path d="M115 375 185 340 257 380 187 419Z" fill="#b7d9cd"/><path d="M115 375 187 419 187 455 115 410Z" fill="#83b7a6"/><path d="M187 419 257 380 257 416 187 455Z" fill="#9ac8b8"/>
-   <path d="M133 373 185 345 235 373 183 402Z" fill="#e4f0e9"/>
-   <path d="M640 405 700 373 758 405 698 439Z" fill="#e4c6a7"/><path d="M640 405 698 439 698 466 640 432Z" fill="#cda987"/><path d="M698 439 758 405 758 432 698 466Z" fill="#d9b795"/>
-   <path d="M730 346 755 332 780 347 755 361Z" fill="#fff"/><path d="M755 361 780 347 780 377 755 391Z" fill="#d5e4dc"/>
-  </g>
-  <g className="plant">
-   <path d="M520 215 544 202 567 215 544 228Z" fill="#d9bda0"/><path d="M520 215 544 228 544 250 520 237Z" fill="#c5a487"/><path d="M544 228 567 215 567 237 544 250Z" fill="#b99072"/>
-   <path d="M544 214Q518 185 531 170Q550 178 544 214M544 214Q560 174 578 187Q573 207 544 214M543 211Q537 167 555 160Q568 183 543 211" fill="#5f9d70"/>
-  </g>
-  {people.map((p,i)=><g key={p.id} transform={`translate(${i===0?265:i===1?635:450} ${i===0?209:i===1?214:355})`}><Character person={p} selected={selected===p.id} onClick={()=>onSelect(p.id)}/></g>)}
-  <g className="room-labels" fontSize="12" fontWeight="700" fill="#779087"><text x="154" y="468">SOSYAL ALAN</text><text x="660" y="485">MOLA KÖŞESİ</text><text x="399" y="495">ORTAK ÇALIŞMA</text></g>
- </svg>
+
+function CampusScene({people,selected,onSelect}:{people:Employee[];selected:string|null;onSelect:(id:string)=>void}){
+ const spots:Record<string,[number,number]>={'Ana ofis':[340,245],'Kafe':[590,245],'Bahçe':[770,450],'Dinlenme alanı':[1160,240],'Futbol sahası':[360,680],'Basketbol sahası':[730,680],'Tenis kortu':[1030,680],'Yüzme havuzu':[1260,440],'PlayStation salonu':[900,245]};
+ return <div className="campus-scroll"><svg className="campus-svg" viewBox="0 0 1400 900" role="img" aria-label="Şengül Bilişim şirket kampüsü">
+  <rect width="1400" height="900" rx="25" fill="#dcebdc"/><path d="M0 420Q350 350 700 430T1400 410V900H0Z" fill="#a9cda7"/>
+  <path d="M0 510Q350 450 700 520T1400 500" fill="none" stroke="#f3e8ca" strokeWidth="55"/><path d="M0 510Q350 450 700 520T1400 500" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="18 16"/>
+  <g><rect x="150" y="95" width="390" height="280" rx="24" fill="#f7f7ee" stroke="#829b8a" strokeWidth="6"/><path d="M280 110V360M410 110V360M165 220H525" stroke="#c9d9ce" strokeWidth="9"/><rect x="185" y="130" width="75" height="48" rx="8" fill="#91c9c0"/><rect x="300" y="130" width="75" height="48" rx="8" fill="#91c9c0"/><rect x="430" y="130" width="75" height="48" rx="8" fill="#91c9c0"/><text x="345" y="78" textAnchor="middle" className="zone-title">GENEL MERKEZ · AR-GE · SİBER GÜVENLİK</text><text x="345" y="275" textAnchor="middle" className="zone-sub">AÇIK OFİS & TOPLANTI ODALARI</text></g>
+  <g><rect x="600" y="105" width="190" height="180" rx="22" fill="#fff0d9" stroke="#bd9b70" strokeWidth="5"/><circle cx="650" cy="185" r="18" fill="#87b98c"/><circle cx="735" cy="185" r="18" fill="#87b98c"/><path d="M630 225H760" stroke="#d6b58d" strokeWidth="12"/><text x="695" y="85" textAnchor="middle" className="zone-title">KAFE & YEMEKHANE</text></g>
+  <g><rect x="830" y="105" width="190" height="180" rx="22" fill="#eee6fb" stroke="#927bb8" strokeWidth="5"/><rect x="875" y="145" width="100" height="60" rx="7" fill="#394b62"/><rect x="883" y="152" width="84" height="44" rx="4" fill="#7dc9d5"/><text x="925" y="85" textAnchor="middle" className="zone-title">PLAYSTATION & E-SPORTS</text></g>
+  <g><rect x="1060" y="105" width="250" height="180" rx="22" fill="#fff6e8" stroke="#bba98e" strokeWidth="5"/><path d="M1100 220q25-55 55 0t55 0t55 0" fill="none" stroke="#bba98e" strokeWidth="10"/><text x="1185" y="85" textAnchor="middle" className="zone-title">DİNLENME & SİNEMA</text></g>
+  <g><rect x="155" y="570" width="420" height="245" rx="18" fill="#438d58" stroke="#f4fff1" strokeWidth="7"/><path d="M365 580V805M170 692H560M365 645a47 47 0 1 0 0 94a47 47 0 1 0 0-94" fill="none" stroke="#fff" strokeWidth="3"/><rect x="170" y="655" width="35" height="75" fill="none" stroke="#fff" strokeWidth="3"/><rect x="525" y="655" width="35" height="75" fill="none" stroke="#fff" strokeWidth="3"/><text x="365" y="548" textAnchor="middle" className="zone-title">FUTBOL SAHASI</text></g>
+  <g><rect x="650" y="570" width="205" height="245" rx="18" fill="#4c9bc8" stroke="#fff" strokeWidth="7"/><path d="M752 580V805M665 692H840M705 580v48h95v-48M705 805v-48h95v48" fill="none" stroke="#fff" strokeWidth="3"/><circle cx="752" cy="692" r="28" fill="none" stroke="#fff" strokeWidth="3"/><text x="752" y="548" textAnchor="middle" className="zone-title">BASKETBOL SAHASI</text></g>
+  <g><rect x="930" y="570" width="190" height="245" rx="18" fill="#4f9d82" stroke="#fff" strokeWidth="7"/><path d="M1025 580V805M945 692H1105M970 580v45h110v-45M970 805v-45h110v45" fill="none" stroke="#fff" strokeWidth="3"/><text x="1025" y="548" textAnchor="middle" className="zone-title">TENİS KORTU</text></g>
+  <g><rect x="1170" y="350" width="180" height="235" rx="25" fill="#e7e8df" stroke="#a8b9ad" strokeWidth="5"/><rect x="1185" y="365" width="150" height="205" rx="18" fill="#54b4cf"/><path d="M1200 415q20-12 40 0t40 0t40 0M1200 485q20-12 40 0t40 0t40 0" fill="none" stroke="#d8f7f7" strokeWidth="4"/><text x="1260" y="325" textAnchor="middle" className="zone-title">YÜZME HAVUZU</text></g>
+  <g><ellipse cx="770" cy="430" rx="145" ry="65" fill="#d7e6c7" stroke="#a6c18f" strokeWidth="4"/><circle cx="720" cy="420" r="20" fill="#5e9d6b"/><circle cx="815" cy="445" r="22" fill="#6eaa78"/><circle cx="780" cy="395" r="16" fill="#77b47d"/><text x="770" y="520" textAnchor="middle" className="zone-title">ZEN BAHÇESİ & SOSYAL TERAS</text></g>
+  <g fill="#fff0d5" stroke="#c6b18d" strokeWidth="3"><rect x="610" y="320" width="180" height="55" rx="22"/><rect x="850" y="320" width="180" height="55" rx="22"/></g><g fill="#7e9887" fontSize="12" fontWeight="800" textAnchor="middle"><text x="700" y="353">AÇIK HAVA LOUNGE</text><text x="940" y="353">SOSYAL ALAN</text></g>
+  {people.map(p=>{const pos=spots[p.location]||spots['Ana ofis'];const offset=p.id==='ada'?-38:p.id==='atlas'?0:38;return <g key={p.id} transform={'translate('+(pos[0]+offset)+' '+pos[1]+') scale(.72)'}><Character person={p} selected={selected===p.id} onClick={()=>onSelect(p.id)}/></g>})}
+  <rect x="25" y="842" width="1350" height="38" rx="12" fill="#ffffffcc"/><text x="45" y="867" fontSize="12" fontWeight="900" fill="#466c55">ŞENGÜL BİLİŞİM KAMPÜSÜ</text><text x="1350" y="867" textAnchor="end" fontSize="11" fill="#6f8a78">Çalışanına iyi bak, fikirler büyüsün.</text>
+ </svg></div>
 }
 function Icon({name}:{name:string}){const icons:Record<string,string>={office:'▦',team:'♙',report:'▤',settings:'⚙',bell:'♧',coffee:'☕',task:'＋'};return <span className="icon">{icons[name]||'•'}</span>}
 export default function App(){
@@ -101,27 +59,27 @@ export default function App(){
  const [showTask,setShowTask]=useState(false);
  const [log,setLog]=useState<string[]>(['09:00 · Şengül Bilişim ofisi açıldı.','09:02 · Ada, Atlas ve Mira mesaiye başladı.']);
  useEffect(()=>{const t=window.setInterval(()=>setTime(new Date()),1000);return()=>clearInterval(t)},[]);
- useEffect(()=>{const t=window.setInterval(()=>{setPeople(prev=>prev.map(p=>p.task==='Henüz görev atanmadı'?{...p,activity:idle[Math.floor(Math.random()*idle.length)],energy:Math.max(45,Math.min(100,p.energy+(Math.random()>.5?2:-1)))}:p));},8500);return()=>clearInterval(t)},[]);
+ useEffect(()=>{const t=window.setInterval(()=>{setPeople(prev=>prev.map(p=>p.task==='Henüz görev atanmadı'?(()=>{const next=idleOptions[Math.floor(Math.random()*idleOptions.length)];return {...p,activity:next.activity,location:next.location,energy:Math.max(45,Math.min(100,p.energy+(Math.random()>.5?2:-1)))}})():p));},8500);return()=>clearInterval(t)},[]);
  const active=people.filter(p=>p.activity==='Çalışıyor').length;
  const chosen=people.find(p=>p.id===selected)||null;
  const dateLabel=useMemo(()=>new Intl.DateTimeFormat('tr-TR',{weekday:'long',day:'numeric',month:'long'}).format(time),[time]);
- const assign=()=>{if(!chosen||!task.trim())return;setPeople(prev=>prev.map(p=>p.id===chosen.id?{...p,task,activity:'Çalışıyor'}:p));setLog(prev=>[`${time.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · ${chosen.name} için yeni görev oluşturuldu: ${task}`,...prev]);setNotice(`${chosen.name} görevini aldı. Bu ilk sürümde görevler görsel simülasyondur.`);setTask('');setShowTask(false)};
- const release=(id:string)=>{const p=people.find(x=>x.id===id);if(!p)return;setPeople(prev=>prev.map(x=>x.id===id?{...x,task:'Henüz görev atanmadı',activity:'Dinleniyor'}:x));setLog(prev=>[`${time.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · ${p.name} görevden çıkarıldı.`,...prev]);setNotice(`${p.name} serbest zamana döndü.`)};
+ const assign=()=>{if(!chosen||!task.trim())return;setPeople(prev=>prev.map(p=>p.id===chosen.id?{...p,task,activity:'Çalışıyor',location:'Ana ofis'}:p));setLog(prev=>[`${time.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · ${chosen.name} için yeni görev oluşturuldu: ${task}`,...prev]);setNotice(`${chosen.name} görevini aldı. Bu ilk sürümde görevler görsel simülasyondur.`);setTask('');setShowTask(false)};
+ const release=(id:string)=>{const p=people.find(x=>x.id===id);if(!p)return;setPeople(prev=>prev.map(x=>x.id===id?{...x,task:'Henüz görev atanmadı',activity:'Dinleniyor',location:'Dinlenme alanı'}:x));setLog(prev=>[`${time.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · ${p.name} görevden çıkarıldı.`,...prev]);setNotice(`${p.name} serbest zamana döndü.`)};
  return <div className="app-shell">
   <header className="topbar">
    <div className="brand-mark">ŞB</div><div className="brand-copy"><strong>ŞENGÜL BİLİŞİM</strong><span>CEO YÖNETİM MERKEZİ</span></div>
    <div className="top-spacer"/><div className="live-pill"><i/> OFİS AÇIK</div><button className="avatar-button" aria-label="CEO profili">CEO</button>
   </header>
   <main className="main-content">
-   <section className="welcome-row"><div><div className="eyebrow">{dateLabel}</div><h1>Günaydın, CEO.</h1><p>Şirketin bugün seninle birlikte. Ofiste neler oluyor, bir göz atalım.</p></div><div className="clock-card"><span>OFİS SAATİ</span><strong>{time.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</strong></div></section>
+   <section className="welcome-row"><div><div className="eyebrow">{dateLabel}</div><h1>Günaydın, CEO.</h1><p>Şirketin bugün seninle birlikte. Kampüste iş, spor ve sosyal yaşam bir arada.</p></div><div className="clock-card"><span>OFİS SAATİ</span><strong>{time.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</strong></div></section>
    <section className="stats-grid">
     <div className="stat-card"><span className="stat-icon mint"><Icon name="team"/></span><div><strong>03</strong><small>EKİP ÜYESİ</small></div></div>
     <div className="stat-card"><span className="stat-icon blue"><Icon name="office"/></span><div><strong>{active.toString().padStart(2,'0')}</strong><small>AKTİF ÇALIŞAN</small></div></div>
     <div className="stat-card"><span className="stat-icon peach"><Icon name="task"/></span><div><strong>{people.filter(p=>p.task!=='Henüz görev atanmadı').length.toString().padStart(2,'0')}</strong><small>VERİLEN GÖREV</small></div></div>
    </section>
    <section className="office-section">
-    <div className="section-heading"><div><div className="eyebrow">ŞİRKET MERKEZİ</div><h2>Ofis kat planı</h2></div><div className="live-caption"><span className="pulse-dot"/> CANLI SİMÜLASYON</div></div>
-    <div className="office-frame"><div className="scene-toolbar"><span><i/> Şengül Bilişim · Açık ofis</span><span>İzometrik görünüm</span></div><OfficeScene people={people} selected={selected} onSelect={setSelected}/><div className="scene-hint">Bir çalışana dokun, ekibini tanı.</div></div>
+    <div className="section-heading"><div><div className="eyebrow">ŞİRKET MERKEZİ</div><h2>Şirket kampüsü</h2></div><div className="live-caption"><span className="pulse-dot"/> CANLI SİMÜLASYON</div></div>
+    <div className="office-frame"><div className="scene-toolbar"><span><i/> Şengül Bilişim · Büyük kampüs</span><span>Haritayı kaydır · Çalışana dokun</span></div><CampusScene people={people} selected={selected} onSelect={setSelected}/><div className="scene-hint">Çalışanlar boş zamanlarında spor ve sosyal alanlarda vakit geçirir.</div></div>
    </section>
    <section className="lower-grid">
     <div className="panel team-panel"><div className="panel-title"><div><div className="eyebrow">İNSAN KAYNAKLARI</div><h3>Ekibin</h3></div><span className="count-badge">03 KİŞİ</span></div>
@@ -129,7 +87,7 @@ export default function App(){
     </div>
     <div className="panel pulse-panel"><div className="panel-title"><div><div className="eyebrow">OFİSİN NABZI</div><h3>Şu an neler oluyor?</h3></div><span className="pulse-dot"/></div><p className="notice-text">{notice}</p><div className="activity-mini">{people.slice(0,3).map(p=><div key={p.id}><span className="mini-dot" style={{background:p.color}}/><b>{p.name}</b><span>{p.activity}</span></div>)}</div></div>
    </section>
-   {chosen&&<section className="profile-panel panel"><div className="profile-main"><span className="profile-avatar" style={{background:chosen.color}}><i/><i/></span><div><div className="eyebrow">ÇALIŞAN KARTI</div><h3>{chosen.name}</h3><p>{chosen.role} · {chosen.team}</p></div><button className="close-button" onClick={()=>setSelected(null)}>×</button></div><div className="profile-details"><div><small>ŞU AN</small><b>{chosen.activity}</b></div><div><small>ÇALIŞMA ALANI</small><b>{chosen.desk}</b></div><div><small>ENERJİ</small><b>{chosen.energy}%</b></div></div><div className="profile-task"><span><b>Görev:</b> {chosen.task}</span><div>{chosen.task==='Henüz görev atanmadı'?<button className="primary-button" onClick={()=>setShowTask(true)}>Görev ver</button>:<button className="soft-button" onClick={()=>release(chosen.id)}>Görevi bitir</button>}</div></div>{showTask&&<div className="task-form"><input value={task} onChange={e=>setTask(e.target.value)} placeholder="Örn. Windows güvenlik duyurularını incele"/><button className="primary-button" onClick={assign} disabled={!task.trim()}>Ata</button></div>}</section>}
+   {chosen&&<section className="profile-panel panel"><div className="profile-main"><span className="profile-avatar" style={{background:chosen.color}}><i/><i/></span><div><div className="eyebrow">ÇALIŞAN KARTI</div><h3>{chosen.name}</h3><p>{chosen.role} · {chosen.team}</p></div><button className="close-button" onClick={()=>setSelected(null)}>×</button></div><div className="profile-details"><div><small>ŞU AN</small><b>{chosen.activity}</b></div><div><small>BULUNDUĞU ALAN</small><b>{chosen.location}</b></div><div><small>ENERJİ</small><b>{chosen.energy}%</b></div></div><div className="profile-task"><span><b>Görev:</b> {chosen.task}</span><div>{chosen.task==='Henüz görev atanmadı'?<button className="primary-button" onClick={()=>setShowTask(true)}>Görev ver</button>:<button className="soft-button" onClick={()=>release(chosen.id)}>Görevi bitir</button>}</div></div>{showTask&&<div className="task-form"><input value={task} onChange={e=>setTask(e.target.value)} placeholder="Örn. Windows güvenlik duyurularını incele"/><button className="primary-button" onClick={assign} disabled={!task.trim()}>Ata</button></div>}</section>}
    <nav className="bottom-nav">{(['Ofis','Ekip','Günlük'] as const).map((x,i)=><button key={x} className={tab===x?'active':''} onClick={()=>{setTab(x);if(x==='Ekip')setSelected('ada');if(x==='Ofis')setSelected(null)}}><span>{['⌂','♙','▤'][i]}</span>{x}</button>)}</nav>
    {tab==='Günlük'&&<section className="panel log-panel"><div className="eyebrow">ŞİRKET GÜNLÜĞÜ</div><h3>Bugünün kayıtları</h3>{log.map((l,i)=><p key={i}>{l}</p>)}</section>}
   </main>
