@@ -63,6 +63,9 @@ export default function App(){
  const active=people.filter(p=>p.activity==='Çalışıyor').length;
  const chosen=people.find(p=>p.id===selected)||null;
  const dateLabel=useMemo(()=>new Intl.DateTimeFormat('tr-TR',{weekday:'long',day:'numeric',month:'long'}).format(time),[time]);
+ const nextQuotaReset=new Date(Date.UTC(time.getUTCFullYear(),time.getUTCMonth(),time.getUTCDate()+1,0,0,0));
+ const resetSeconds=Math.max(0,Math.floor((nextQuotaReset.getTime()-time.getTime())/1000));
+ const resetLabel=String(Math.floor(resetSeconds/3600)).padStart(2,'0')+':'+String(Math.floor((resetSeconds%3600)/60)).padStart(2,'0')+':'+String(resetSeconds%60).padStart(2,'0');
  const assign=()=>{if(!chosen||!task.trim())return;setPeople(prev=>prev.map(p=>p.id===chosen.id?{...p,task,activity:'Çalışıyor',location:'Ana ofis'}:p));setLog(prev=>[`${time.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · ${chosen.name} için yeni görev oluşturuldu: ${task}`,...prev]);setNotice(`${chosen.name} görevini aldı. Bu ilk sürümde görevler görsel simülasyondur.`);setTask('');setShowTask(false)};
  const release=(id:string)=>{const p=people.find(x=>x.id===id);if(!p)return;setPeople(prev=>prev.map(x=>x.id===id?{...x,task:'Henüz görev atanmadı',activity:'Dinleniyor',location:'Dinlenme alanı'}:x));setLog(prev=>[`${time.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} · ${p.name} görevden çıkarıldı.`,...prev]);setNotice(`${p.name} serbest zamana döndü.`)};
  return <div className="app-shell">
@@ -77,6 +80,7 @@ export default function App(){
     <div className="stat-card"><span className="stat-icon blue"><Icon name="office"/></span><div><strong>{active.toString().padStart(2,'0')}</strong><small>AKTİF ÇALIŞAN</small></div></div>
     <div className="stat-card"><span className="stat-icon peach"><Icon name="task"/></span><div><strong>{people.filter(p=>p.task!=='Henüz görev atanmadı').length.toString().padStart(2,'0')}</strong><small>VERİLEN GÖREV</small></div></div>
    </section>
+   <section className="quota-panel"><div className="quota-symbol">✦</div><div className="quota-copy"><b>ÜCRETSİZ YAPAY ZEKÂ KOTASI</b><span>Workers AI · Günlük üst sınır: 10.000 Neuron</span><small>Kullanılan miktar, Cloudflare bağlantısı tamamlanınca gösterilecek.</small></div><div className="quota-reset"><small>YENİLENMEYE KALAN</small><strong>{resetLabel}</strong><span>Her gün 03:00 · Türkiye saati</span></div></section>
    <section className="office-section">
     <div className="section-heading"><div><div className="eyebrow">ŞİRKET MERKEZİ</div><h2>Şirket kampüsü</h2></div><div className="live-caption"><span className="pulse-dot"/> CANLI SİMÜLASYON</div></div>
     <div className="office-frame"><div className="scene-toolbar"><span><i/> Şengül Bilişim · Büyük kampüs</span><span>Haritayı kaydır · Çalışana dokun</span></div><CampusScene people={people} selected={selected} onSelect={setSelected}/><div className="scene-hint">Çalışanlar boş zamanlarında spor ve sosyal alanlarda vakit geçirir.</div></div>
