@@ -1,4 +1,4 @@
-name: Deploy Şengül Bilişim Office
+name: Deploy Sengul Bilisim Office
 on:
   push:
     branches: [main]
@@ -19,7 +19,8 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - uses: actions/configure-pages@v5\n      - run: npm install
+      - uses: actions/configure-pages@v5
+      - run: npm install
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
