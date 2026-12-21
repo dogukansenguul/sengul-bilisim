@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import Campus3D from './Campus3D';
 
 type Activity='Çalışıyor'|'Kahve molasında'|'Sohbet ediyor'|'Telefonla konuşuyor'|'Dinleniyor'|'Uyuyor'|'Futbol oynuyor'|'Basketbol oynuyor'|'Tenis oynuyor'|'Yüzüyor'|'Oyun oynuyor';
 type Employee={id:string;name:string;role:string;team:string;color:string;accent:string;desk:string;activity:Activity;task:string;energy:number;location:string;};
@@ -90,7 +89,7 @@ export default function App(){
    <section className="quota-panel"><div className="quota-symbol">✦</div><div className="quota-copy"><b>ÜCRETSİZ YAPAY ZEKÂ KOTASI</b><span>Workers AI · Günlük üst sınır: 10.000 Neuron</span><small>Kullanılan miktar, Cloudflare bağlantısı tamamlanınca gösterilecek.</small></div><div className="quota-reset"><small>YENİLENMEYE KALAN</small><strong>{resetLabel}</strong><span>Her gün 03:00 · Türkiye saati</span></div></section>
    <section className="office-section">
     <div className="section-heading"><div><div className="eyebrow">ŞİRKET MERKEZİ</div><h2>Şirket kampüsü</h2></div><div className="live-caption"><span className="pulse-dot"/> CANLI SİMÜLASYON</div></div>
-    <div className="office-frame"><div className="scene-toolbar"><span><i/> Şengül Bilişim · 3D kampüs</span><span>Mobil: joystick · Bilgisayar: WASD / oklar</span></div><Campus3D people={people} selected={selected} onSelect={setSelected}/><div className="scene-hint">3D kampüste gez · Çalışanlara dokunarak profillerini aç.</div></div>
+    <div className="office-frame"><div className="scene-toolbar"><span><i/> Şengül Bilişim · 3D kampüs</span><span>Mobil: joystick · Bilgisayar: WASD / oklar</span></div><CampusScene people={people} selected={selected} onSelect={setSelected}/><div className="scene-hint">3D kampüste gez · Çalışanlara dokunarak profillerini aç.</div></div>
    </section>
    <section className="lower-grid">
     <div className="panel team-panel"><div className="panel-title"><div><div className="eyebrow">İNSAN KAYNAKLARI</div><h3>Ekibin</h3></div><span className="count-badge">03 KİŞİ</span></div>
