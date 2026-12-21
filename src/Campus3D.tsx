@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import * as THREE from 'three';
 import './Campus3D.css';
 
@@ -50,6 +50,6 @@ export default function Campus3D({people,selected,onSelect}:Props){
   const resize=()=>{if(!root)return;camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight);};const observer=new ResizeObserver(resize);observer.observe(root);
   return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);renderer.domElement.removeEventListener('click',click);renderer.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(v=>v.dispose());else m.dispose();}});root.removeChild(renderer.domElement);};
  },[]);
- const start=(e:React.PointerEvent<HTMLDivElement>)=>{e.currentTarget.setPointerCapture(e.pointerId);setJoystick(true);updateStick(e);};const updateStick=(e:React.PointerEvent<HTMLDivElement>)=>{const r=e.currentTarget.getBoundingClientRect();setMove({x:THREE.MathUtils.clamp((e.clientX-(r.left+r.width/2))/(r.width*.42),-1,1),y:THREE.MathUtils.clamp((e.clientY-(r.top+r.height/2))/(r.height*.42),-1,1)});};const stop=()=>{setJoystick(false);setMove({x:0,y:0});};
+ const start=(e:ReactPointerEvent<HTMLDivElement>)=>{e.currentTarget.setPointerCapture(e.pointerId);setJoystick(true);updateStick(e);};const updateStick=(e:React.PointerEvent<HTMLDivElement>)=>{const r=e.currentTarget.getBoundingClientRect();setMove({x:THREE.MathUtils.clamp((e.clientX-(r.left+r.width/2))/(r.width*.42),-1,1),y:THREE.MathUtils.clamp((e.clientY-(r.top+r.height/2))/(r.height*.42),-1,1)});};const stop=()=>{setJoystick(false);setMove({x:0,y:0});};
  return <div className="campus3d-wrap"><div className="campus3d-canvas" ref={host}/><div className="campus3d-hud">WASD / oklar ile yürü · Çalışana dokun</div><div className={'joystick '+(joystick?'active':'')} onPointerDown={start} onPointerMove={e=>{if(joystick)updateStick(e)}} onPointerUp={stop} onPointerCancel={stop}><div className="joystick-knob" style={{transform:'translate('+move.x*23+'px,'+move.y*23+'px)'}}/></div></div>;
 }
