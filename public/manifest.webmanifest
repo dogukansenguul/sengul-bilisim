@@ -1,0 +1,11 @@
+{
+  "name": "Şengül Bilişim CEO Ofisi",
+  "short_name": "Şengül Bilişim",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f2ec",
+  "theme_color": "#103e3d",
+  "lang": "tr",
+  "icons": []
+}
